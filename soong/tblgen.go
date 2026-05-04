@@ -76,7 +76,7 @@ func (t *tblgen) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	)
 	orderOnlys = append(
 		orderOnlys,
-		android.PathsForModuleSrc(ctx, []string{"*.td"})...,
+		android.PathsForModuleSrc(ctx, []string{"**/*.td"})...,
 	)
 	for _, o := range t.properties.Outs {
 		out := android.PathForModuleGen(ctx, o)
