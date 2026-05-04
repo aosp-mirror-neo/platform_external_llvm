@@ -356,6 +356,15 @@ cc_library {
     },
 }
 
+filegroup {
+    name: "soong-llvm-tblgen-include-deps",
+    srcs: [
+        "include/**/*.td",
+        "lib/Target/**/*.td",
+    ],
+    visibility: ["//visibility:public"],
+}
+
 subdirs = [
     "soong",
     "lib",

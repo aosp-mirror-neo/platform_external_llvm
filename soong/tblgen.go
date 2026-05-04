@@ -32,15 +32,13 @@ func init() {
 var (
 	pctx = android.NewPackageContext("android/soong/llvm")
 
-	llvmTblgen = pctx.HostBinToolVariable("llvmTblgen", "llvm-tblgen")
+	llvmTblgen = pctx.HostTool("llvm-tblgen")
 
 	tblgenRule = pctx.StaticRule("tblgenRule", blueprint.RuleParams{
 		Depfile:         "${out}.d",
 		Deps:            blueprint.DepsGCC,
-		Command:         "${llvmTblgen} ${includes} ${genopt} -d ${out}.d -o ${out} ${in}",
-		CommandDeps:     []string{"${llvmTblgen}"},
+		Command2:        blueprint.NewCommand(llvmTblgen, " ${includes} ${genopt} -d ${out}.d -o ${out} ${in}"),
 		Description:     "LLVM TableGen $in => $out",
-		SandboxDisabled: true,
 	}, "includes", "genopt")
 )
 
@@ -69,7 +67,17 @@ func (t *tblgen) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		"-I external/llvm/lib/Target",
 		"-I " + filepath.Dir(in.String()),
 	}
-
+	// Add the .td files from the include paths as order only deps.
+	var orderOnlys android.Paths
+	llvmIncludeDepsMod := ctx.GetDirectDepProxyWithTag("soong-llvm-tblgen-include-deps", llvmIncludeDepsTag)
+	orderOnlys = append(
+		orderOnlys,
+		android.OutputFilesForModule(ctx, llvmIncludeDepsMod, "")...,
+	)
+	orderOnlys = append(
+		orderOnlys,
+		android.PathsForModuleSrc(ctx, []string{"*.td"})...,
+	)
 	for _, o := range t.properties.Outs {
 		out := android.PathForModuleGen(ctx, o)
 		generator := outToGenerator(ctx, o)
@@ -77,6 +85,7 @@ func (t *tblgen) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		ctx.Build(pctx, android.BuildParams{
 			Rule:   tblgenRule,
 			Input:  in,
+			OrderOnly: orderOnlys,
 			Output: out,
 			Args: map[string]string{
 				"includes": strings.Join(includes, " "),
@@ -138,7 +147,13 @@ func outToGenerator(ctx android.ModuleContext, out string) string {
 	return ""
 }
 
+type tblgenDepTagType struct {
+	blueprint.DependencyTag
+}
+var llvmIncludeDepsTag = tblgenDepTagType{}
+
 func (t *tblgen) DepsMutator(ctx android.BottomUpMutatorContext) {
+	ctx.AddFarVariationDependencies(ctx.Config().AndroidCommonTarget.Variations(), llvmIncludeDepsTag, "soong-llvm-tblgen-include-deps")
 }
 
 func (t *tblgen) GeneratedHeaderDirs() android.Paths {
