@@ -38,7 +38,6 @@ var (
 		Depfile:         "${out}.d",
 		Deps:            blueprint.DepsGCC,
 		Command2:        blueprint.NewCommand(llvmTblgen, " ${includes} ${genopt} -d ${out}.d -o ${out} ${in}"),
-		SandboxDisabled: true,
 		Description:     "LLVM TableGen $in => $out",
 	}, "includes", "genopt")
 )
@@ -88,6 +87,9 @@ func (t *tblgen) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 			Input:  in,
 			OrderOnly: orderOnlys,
 			Output: out,
+			// Declare the tblgen dep file as an implicit output.
+			// This ensures that it gets copied from the action sandbox.
+			ImplicitOutput: out.AddExtension(ctx, "d"),
 			Args: map[string]string{
 				"includes": strings.Join(includes, " "),
 				"genopt":   generator,
