@@ -38,6 +38,7 @@ var (
 		Depfile:         "${out}.d",
 		Deps:            blueprint.DepsGCC,
 		Command2:        blueprint.NewCommand(llvmTblgen, " ${includes} ${genopt} -d ${out}.d -o ${out} ${in}"),
+		SandboxDisabled: true,
 		Description:     "LLVM TableGen $in => $out",
 	}, "includes", "genopt")
 )
