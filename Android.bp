@@ -94,6 +94,7 @@ llvm_defaults {
         "-Wno-missing-field-initializers",
         "-Wno-unused-but-set-variable",
         "-Wno-unused-parameter",
+        "-Wno-unnecessary-virtual-specifier",
         "-Wwrite-strings",
         "-Dsprintf=sprintf",
     ],
@@ -353,6 +354,15 @@ cc_library {
                 llvm_arm_static_libraries,
         },
     },
+}
+
+filegroup {
+    name: "soong-llvm-tblgen-include-deps",
+    srcs: [
+        "include/**/*.td",
+        "lib/Target/**/*.td",
+    ],
+    visibility: ["//visibility:public"],
 }
 
 subdirs = [
