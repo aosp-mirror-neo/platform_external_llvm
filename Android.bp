@@ -139,11 +139,6 @@ llvm_defaults {
 
             host_ldlibs: ["-luuid"],
         },
-        linux_glibc: {
-            host_ldlibs: [
-                "-lgcc_s",
-            ],
-        },
         darwin: {
             cppflags: [
                 "-Wno-deprecated-declarations",
